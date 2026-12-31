@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dados-municipais"
+version = "0.1.0"
+description = "Dados públicos de qualquer município brasileiro, só com a biblioteca padrão do Python"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+
+[tool.setuptools]
+packages = ["dados_municipais"]

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Nível dos rios do Amazonas comparado com a história de cada estação." />
+    <title>Rios do Amazonas | Amazonas em Dados</title>
+    <link rel="icon" href="icone.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="estilo.css" />
+  </head>
+  <body>
+    <header><div>
+      <strong><a href="index.html">Amazonas em Dados</a></strong>
+      <nav aria-label="Páginas"><a href="index.html">Cidades</a><a href="rios.html" aria-current="page">Rios</a></nav>
+    </div></header>
+    <main>
+      <h1>Rios do Amazonas</h1>
+      <p class="abertura">O nível de cada rio comparado com os anos anteriores no mesmo lugar e na mesma época.</p>
+      <p><strong>Isto não é um alerta.</strong> Em caso de cheia ou seca, siga a Defesa Civil e o <a href="https://www.sgb.gov.br/sace/">monitoramento do SGB</a>.
+        Cada régua tem seu próprio zero: não compare o nível de um lugar com o de outro.</p>
+      <div class="controles">
+        <label>Procurar rio, cidade ou estação <input id="busca" type="search" /></label>
+        <label>Situação <select id="filtro">
+          <option value="">Todas</option><option value="alto">Acima do normal</option><option value="baixo">Abaixo do normal</option>
+          <option value="antigo">Leitura atrasada</option>
+        </select></label>
+      </div>
+      <p id="total" role="status">Carregando…</p>
+      <div id="conteudo"></div>
+      <p id="fonte" class="menor"></p>
+      <details><summary>Estações que ficaram de fora</summary><ul id="ausencias"></ul></details>
+    </main>
+    <footer>Projeto independente, feito com dados públicos. Leituras recentes são preliminares e a ANA pode corrigi-las.</footer>
+    <script type="module" src="rios.js"></script>
+  </body>
+</html>
