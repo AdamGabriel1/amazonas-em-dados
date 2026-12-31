@@ -115,6 +115,15 @@ class Rios(unittest.TestCase):
         self.assertEqual(r, {"1": {"nome": "A", "municipio": "Manaus", "rio": "Negro", "lat": -1.0, "lon": -2.0}})
 
 
+class Malha(unittest.TestCase):
+    def test_junta_os_aneis_de_poligono_e_multipoligono(self):
+        anel = [[0, 0], [1, 0], [1, 1], [0, 0]]
+        f = lambda c, tipo, coord: {"properties": {"codarea": c}, "geometry": {"type": tipo, "coordinates": coord}}
+        doc = {"features": [f("1", "Polygon", [anel]), f("2", "MultiPolygon", [[anel], [anel, anel]])]}
+        with patch.object(d, "municipios", lambda uf: {"1300029": "x"}), patch.object(d, "_json", lambda url: doc):
+            self.assertEqual({k: len(v) for k, v in d.malha("AM").items()}, {"1": 1, "2": 3})
+
+
 class Gerador(unittest.TestCase):
     def test_receita_so_pede_os_anos_que_faltam(self):
         pedidos = []
@@ -133,6 +142,9 @@ class Gerador(unittest.TestCase):
     def test_arquivos_publicados(self):
         for arquivo in (RAIZ / "site" / "dados").glob("??.json"):
             doc = json.loads(arquivo.read_text("utf-8"))
+            formas = json.loads(arquivo.with_name(f"malha-{arquivo.name}").read_text("utf-8"))
+            self.assertEqual(set(formas), set(doc["municipios"]))
+            self.assertTrue(all(len(anel) > 3 and anel[0] == anel[-1] for aneis in formas.values() for anel in aneis))
             self.assertEqual(set(doc["indicadores"]), set(d.INDICADORES))
             for nome, i in doc["indicadores"].items():
                 gerar.validar(nome, i["valores"], doc["municipios"])

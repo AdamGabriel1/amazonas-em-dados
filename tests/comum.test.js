@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { caminho, diaDoAno, formatar, ordenar, paraCsv, situacao } from '../site/comum.js'
+import { caminho, diaDoAno, formatar, grupo, limites, ordenar, paraCsv, porMorador, situacao } from '../site/comum.js'
 
 test('a ordem só compara cidades com dado no mesmo ano', () => {
   assert.deepEqual(ordenar({ a: { 2020: 1 }, b: { 2020: 5 }, c: { 2019: 9 } }, '2020'), [{ codigo: 'b', valor: 5 }, { codigo: 'a', valor: 1 }])
@@ -22,3 +22,18 @@ test('reais mudam de escala', () => {
   assert.equal(formatar(5e5, 'reais'), 'R$ 500 mil')
 })
 test('CSV escapa separador e aspas', () => assert.match(paraCsv(['a'], [['x;"y"']]), /"x;""y"""/))
+test('mapa compara por morador, com a população mais próxima, e não inventa quando ela está longe', () => {
+  const populacao = { a: { 2021: 1000, 2024: 2000 }, b: { 2010: 1000 } }
+  const r = porMorador({ unidade: 'famílias', valores: { a: { 2023: 100 }, b: { 2023: 100 }, c: { 2022: 1 } } }, '2023', populacao)
+  assert.deepEqual(r, { unidade: 'famílias por mil moradores', valores: { a: 50 } })
+  assert.deepEqual(porMorador({ unidade: '%', valores: { a: { 2022: 0 } } }, '2022', populacao), { unidade: '%', valores: { a: 0 } })
+  assert.equal(porMorador({ unidade: 'pessoas', valores: populacao }, '2024', populacao).valores.a, 2000)
+})
+test('grupos do mapa têm tamanho parecido e nenhum fica vazio', () => {
+  const valores = Array.from({ length: 62 }, (_, i) => i)
+  const cortes = limites(valores)
+  const tamanhos = [0, 1, 2, 3, 4].map((g) => valores.filter((v) => grupo(v, cortes) === g).length)
+  assert.ok(Math.min(...tamanhos) >= 12, String(tamanhos))
+  assert.deepEqual(limites([0, 0, 0, 0, 0, 0, 0, 0, 3, 5]).filter((c) => c <= 0), [])
+  assert.deepEqual(limites([4, 4, 4]), [])
+})

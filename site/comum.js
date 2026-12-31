@@ -1,9 +1,9 @@
-// Funções das duas páginas. As de cálculo não tocam na página e têm teste em tests/comum.test.js.
+// Funções das páginas. As de cálculo não tocam na página e têm teste em tests/comum.test.js.
 const SVG = 'http://www.w3.org/2000/svg'
 
 /** Cria um elemento. Textos entram como texto, nunca como HTML. */
 export function el(nome, atributos = {}, ...filhos) {
-  const no = ['svg', 'path', 'line', 'text', 'title'].includes(nome) ? document.createElementNS(SVG, nome) : document.createElement(nome)
+  const no = ['svg', 'g', 'path', 'line', 'text', 'title'].includes(nome) ? document.createElementNS(SVG, nome) : document.createElement(nome)
   for (const [k, v] of Object.entries(atributos)) k.startsWith('on') ? no.addEventListener(k.slice(2), v) : no.setAttribute(k, v)
   no.append(...filhos)
   return no
@@ -27,6 +27,29 @@ export function ordenar(valores, ano) {
   return Object.entries(valores).filter(([, anos]) => anos[ano] !== undefined).map(([codigo, anos]) => ({ codigo, valor: anos[ano] }))
     .sort((a, b) => b.valor - a.valor)
 }
+
+/**
+ * Valores que podem ser comparados num mapa: contagens e reais viram "por morador", senão o mapa só mostraria
+ * onde mora mais gente. Usa a população do mesmo ano ou a mais próxima, até 2 anos de distância.
+ */
+export function porMorador({ unidade, valores }, ano, populacao) {
+  const vezes = { reais: 1, pessoas: 1000, bebês: 1000, famílias: 1000, veículos: 1000 }[unidade]
+  const doAno = Object.entries(valores).filter(([, anos]) => anos[ano] !== undefined)
+  if (!vezes || valores === populacao) return { unidade, valores: Object.fromEntries(doAno.map(([c, anos]) => [c, anos[ano]])) }
+  const pares = doAno.flatMap(([codigo, anos]) => {
+    const base = Object.keys(populacao[codigo] ?? {}).sort((a, b) => Math.abs(a - ano) - Math.abs(b - ano))[0]
+    return base && Math.abs(base - ano) <= 2 ? [[codigo, (anos[ano] / populacao[codigo][base]) * vezes]] : []
+  })
+  return { unidade: vezes === 1 ? 'reais por morador' : `${unidade} por mil moradores`, valores: Object.fromEntries(pares) }
+}
+
+/** Limites que dividem os valores em grupos com o mesmo tanto de cidades. Valores repetidos juntam grupos. */
+export function limites(valores, grupos = 5) {
+  const ordem = [...valores].sort((a, b) => a - b)
+  const cortes = Array.from({ length: grupos - 1 }, (_, i) => ordem[Math.ceil((ordem.length * (i + 1)) / grupos)])
+  return [...new Set(cortes)].filter((c) => c > ordem[0])
+}
+export const grupo = (valor, cortes) => cortes.filter((c) => valor >= c).length
 
 /** Posição de 0 a 364. Em ano bissexto, 29/2 usa a posição de 28/2. */
 export function diaDoAno(iso) {

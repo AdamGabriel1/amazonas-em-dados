@@ -1,10 +1,11 @@
 # Amazonas em Dados
 
-Três coisas que se apoiam uma na outra, nascidas do [Maués em Dados](https://github.com/AdamGabriel1/maues-em-dados):
+Quatro coisas que se apoiam uma na outra, nascidas do [Maués em Dados](https://github.com/AdamGabriel1/maues-em-dados):
 
 1. **Cidades** (`site/index.html`): 14 indicadores dos 62 municípios do Amazonas, com a posição de cada cidade no estado. Funciona para qualquer estado.
-2. **Rios** (`site/rios.html`): o nível das estações da ANA no Amazonas comparado com a história de cada uma.
-3. **`dados_municipais`**: a biblioteca Python que busca tudo isso, sem dependências e sem chave.
+2. **Mapa** (`site/mapa.html`): os municípios coloridos por indicador, com as estações de rio por cima. Contagens e reais aparecem por morador.
+3. **Rios** (`site/rios.html`): o nível das estações da ANA no Amazonas comparado com a história de cada uma.
+4. **`dados_municipais`**: a biblioteca Python que busca tudo isso, sem dependências e sem chave.
 
 Projeto independente, sem vínculo com governos.
 
@@ -56,6 +57,7 @@ No GitHub, escolha **GitHub Actions** em **Settings > Pages** e envie para a `ma
 - O sensor só é usado quando bate com a régua nos dias em comum ou, se não houver nenhum, quando continua a régua no mesmo nível.
 - Estações cujo histórico mistura réguas com zeros diferentes são descartadas por uma regra de assimetria (`ASSIMETRIA` em `rios.py`).
 - Posição alta não quer dizer melhor: cidades maiores têm números maiores.
+- Os limites do mapa são os simplificados do IBGE e servem para localizar, não para medir. Para atualizá-los, apague `site/dados/malha-AM.json` e rode `gerar.py`.
 - Valores em reais não são corrigidos pela inflação. A receita cobre só os últimos cinco anos declarados.
 - Não estão aqui, e estão no Maués em Dados: escolas uma a uma, queimadas, emprego mensal, eleições, energia, homicídios e telefones.
 

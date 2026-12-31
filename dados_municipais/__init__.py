@@ -316,3 +316,15 @@ INDICADORES = {
     "lixo": Indicador("Casas com lixo coletado", "%", "IBGE, Censo 2022", _SIDRA + "6892", lixo_coletado),
     "veiculos": Indicador("Veículos registrados", "veículos", "Senatran, pelo IBGE Cidades", "https://cidades.ibge.gov.br/", veiculos),
 }
+
+
+def malha(uf):
+    """Contorno simplificado de cada município do estado: {código: [anel, ...]}, em longitude e latitude."""
+    estado = next(iter(municipios(uf)))[:2]
+    doc = _json(f"{IBGE}/v3/malhas/estados/{estado}?intrarregiao=municipio&qualidade=minima&formato=application/vnd.geo%2Bjson")
+    formas = {}
+    for f in doc["features"]:
+        g = f["geometry"]
+        poligonos = [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]
+        formas[f["properties"]["codarea"]] = [anel for poligono in poligonos for anel in poligono]
+    return formas

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Mapa dos municípios do Amazonas por indicador, com o nível dos rios." />
+    <title>Mapa | Amazonas em Dados</title>
+    <link rel="icon" href="icone.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="estilo.css" />
+  </head>
+  <body>
+    <header><div>
+      <strong><a href="index.html">Amazonas em Dados</a></strong>
+      <nav aria-label="Páginas"><a href="index.html">Cidades</a><a href="mapa.html" aria-current="page">Mapa</a><a href="rios.html">Rios</a></nav>
+    </div></header>
+    <main>
+      <h1>Mapa</h1>
+      <p class="abertura">Escolha um assunto e toque numa cidade para ver o número dela.</p>
+      <div class="controles">
+        <label>Assunto <select id="assunto"></select></label>
+        <label>Ano <select id="ano"></select></label>
+        <label>Cidade <select id="cidade"><option value="">Nenhuma</option></select></label>
+        <label class="marcar" id="opcao-rios" hidden><input type="checkbox" id="rios" /> Mostrar os rios</label>
+      </div>
+      <div class="mapa">
+        <div>
+          <div id="mapa"><p role="status">Carregando…</p></div>
+          <ul id="legenda" class="legenda"></ul>
+          <ul id="legenda-rios" class="legenda sinais" hidden></ul>
+        </div>
+        <section class="cartao" id="detalhe" aria-live="polite"></section>
+      </div>
+      <p id="nota" class="menor"></p>
+      <div id="tabela"></div>
+    </main>
+    <footer>Projeto independente, feito com dados públicos. Não é um site do governo. O nível dos rios não é alerta: em caso de cheia ou seca, siga a Defesa Civil.</footer>
+    <script type="module" src="mapa.js"></script>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-"""Gera site/dados/<UF>.json com os indicadores de todos os municípios de um estado.
+"""Gera site/dados/<UF>.json com os indicadores de todos os municípios de um estado, e malha-<UF>.json com o mapa.
 
   python gerar.py              Amazonas
   python gerar.py PA           outro estado; o painel abre em ?uf=PA
@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
-from dados_municipais import INDICADORES, ErroDados, exigir, municipios, receita
+from dados_municipais import INDICADORES, ErroDados, exigir, malha, municipios, receita
 
 DESTINO = Path(__file__).parent / "site" / "dados"
 ANOS_RECEITA = 5  # o Siconfi responde um município e um ano por vez, em uns 2 segundos
@@ -69,6 +69,11 @@ def main(argumentos):
     DESTINO.mkdir(parents=True, exist_ok=True)
     arquivo.write_text(json.dumps({"uf": uf, "municipios": cidades, "indicadores": {n: d for n, d in prontos.items() if d}},
                                   ensure_ascii=False, separators=(",", ":")) + "\n", "utf-8")
+    mapa = DESTINO / f"malha-{uf}.json"
+    if not mapa.exists():  # os limites quase nunca mudam: para atualizar, apague o arquivo
+        formas = malha(uf)
+        exigir(set(formas) == set(cidades), "malha: municípios diferentes dos do painel")
+        mapa.write_text(json.dumps(formas, separators=(",", ":")) + "\n", "utf-8")
     falhas = [n for n in pedidos if not novos[n]]
     exigir(not falhas, f"falharam e ficaram com o dado anterior: {', '.join(falhas)}")
 
