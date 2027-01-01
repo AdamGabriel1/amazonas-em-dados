@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Duas cidades do Amazonas lado a lado, com a diferença explicada em uma frase." />
+    <title>Comparar duas cidades | Amazonas em Dados</title>
+    <link rel="icon" href="icone.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="estilo.css" />
+  </head>
+  <body>
+    <header><div>
+      <strong><a href="index.html">Amazonas em Dados</a></strong>
+      <nav aria-label="Páginas"><a href="index.html">Cidades</a><a href="comparar.html" aria-current="page">Comparar</a><a href="saude.html">Saúde</a><a href="mapa.html">Mapa</a><a href="rios.html">Rios</a></nav>
+    </div></header>
+    <main>
+      <h1>Comparar duas cidades</h1>
+      <p class="abertura">Escolha duas cidades. Cada cartão diz a diferença em uma frase.</p>
+      <div class="controles">
+        <label>Primeira <select id="a"></select></label>
+        <label>Segunda <select id="b"></select></label>
+        <button type="button" id="imagem">Baixar imagem</button>
+        <button type="button" id="link">Copiar link</button>
+      </div>
+      <p role="status" id="aviso"></p>
+      <div id="conteudo" class="grade"><p role="status">Carregando…</p></div>
+    </main>
+    <footer>Projeto independente, feito com dados públicos. Não é um site do governo. Os valores em reais não são corrigidos pela inflação.</footer>
+    <script type="module" src="comparar.js"></script>
+  </body>
+</html>

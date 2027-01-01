@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { caminho, costume, diasAte, diaDoAno, formatar, grupo, limites, ordenar, paraCsv, porMorador, situacao } from '../site/comum.js'
+import { caminho, costume, diasAte, diferenca, parecidas, diaDoAno, formatar, grupo, limites, ordenar, paraCsv, porMorador, situacao } from '../site/comum.js'
 
 test('a ordem só compara cidades com dado no mesmo ano', () => {
   assert.deepEqual(ordenar({ a: { 2020: 1 }, b: { 2020: 5 }, c: { 2019: 9 } }, '2020'), [{ codigo: 'b', valor: 5 }, { codigo: 'a', valor: 1 }])
@@ -45,4 +45,16 @@ test('dias até a próxima cheia atravessam a virada do ano', () => {
   assert.match(primeira, /^Ponto mais baixo do ano: .*1\/2, 32 dias .*no nível desta leitura/)
   assert.match(segunda, /5,00 m acima desta leitura.*entre 1\/6 e 1\/7/)
   assert.deepEqual(costume({ dia: '2026-12-31', cm: 1, cheia: null, seca: null }), [])
+})
+test('cidades parecidas saem pela proporção, sem a própria', () => {
+  const p = Object.fromEntries(Object.entries({ a: 100, b: 110, c: 200, d: 52, e: 1000 }).map(([k, v]) => [k, { 2025: 1, 2026: v }]))
+  assert.deepEqual(parecidas('a', { ...p, f: {} }, 3), ['b', 'd', 'c'])
+})
+test('a frase da diferença serve para os dois lados', () => {
+  assert.equal(diferenca(10, 15, 'A', 'B', 'pessoas'), 'B tem 50% a mais que A.')
+  assert.equal(diferenca(30, 10, 'A', 'B', 'reais'), 'A tem 3 vezes o valor de B.')
+  assert.equal(diferenca(60, 50.5, 'A', 'B', '%'), 'A tem 9,5 pontos a mais que B.')
+  assert.equal(diferenca(0, 5, 'A', 'B', 'x'), 'B tem mais que A.')
+  assert.equal(diferenca(100, 101, 'A', 'B', 'x'), 'A e B têm quase o mesmo valor.')
+  assert.equal(diferenca(5, 5, 'A', 'B', 'x'), 'A e B têm o mesmo valor.')
 })

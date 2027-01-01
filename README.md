@@ -1,11 +1,13 @@
 # Amazonas em Dados
 
-Quatro coisas que se apoiam uma na outra, nascidas do [Maués em Dados](https://github.com/AdamGabriel1/maues-em-dados):
+Seis coisas que se apoiam uma na outra, nascidas do [Maués em Dados](https://github.com/AdamGabriel1/maues-em-dados):
 
-1. **Cidades** (`site/index.html`): 14 indicadores dos 62 municípios do Amazonas, com a posição de cada cidade no estado. Funciona para qualquer estado.
-2. **Mapa** (`site/mapa.html`): os municípios coloridos por indicador, com as estações de rio por cima. Contagens e reais aparecem por morador.
-3. **Rios** (`site/rios.html`): o nível das estações da ANA no Amazonas comparado com a história de cada uma, e quando a cheia e a seca costumam chegar.
-4. **`dados_municipais`**: a biblioteca Python que busca tudo isso, sem dependências e sem chave.
+1. **Cidades** (`site/index.html`): 16 indicadores dos 62 municípios do Amazonas, com a posição de cada cidade no estado. Funciona para qualquer estado.
+2. **Comparar** (`site/comparar.html`): duas cidades lado a lado, com a diferença em uma frase e imagem pronta para redes sociais.
+3. **Saúde** (`site/saude.html`): quanto cada prefeitura gasta com saúde por morador, ao lado das cidades de população mais parecida, e o mínimo de 15% dos impostos.
+4. **Mapa** (`site/mapa.html`): os municípios coloridos por indicador, com as estações de rio por cima. Contagens e reais aparecem por morador.
+5. **Rios** (`site/rios.html`): o nível das estações da ANA no Amazonas comparado com a história de cada uma, e quando a cheia e a seca costumam chegar.
+6. **`dados_municipais`**: a biblioteca Python que busca tudo isso, sem dependências e sem chave.
 
 Projeto independente, sem vínculo com governos.
 

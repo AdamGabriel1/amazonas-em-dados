@@ -16,6 +16,7 @@ export const semAcento = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowe
 export function formatar(valor, unidade) {
   const n = (v, casas = 0) => v.toLocaleString('pt-BR', { maximumFractionDigits: casas })
   if (unidade === 'reais') return valor >= 1e9 ? `R$ ${n(valor / 1e9, 1)} bi` : valor >= 1e6 ? `R$ ${n(valor / 1e6, 1)} mi` : `R$ ${n(valor / 1e3)} mil`
+  if (unidade === 'reais por morador') return `R$ ${n(valor)}`
   if (unidade === '%') return `${n(valor, 1)}%`
   return n(valor, 1)
 }
@@ -41,6 +42,25 @@ export function porMorador({ unidade, valores }, ano, populacao) {
     return base && Math.abs(base - ano) <= 2 ? [[codigo, (anos[ano] / populacao[codigo][base]) * vezes]] : []
   })
   return { unidade: vezes === 1 ? 'reais por morador' : `${unidade} por mil moradores`, valores: Object.fromEntries(pares) }
+}
+
+/** As cidades de população mais parecida com a escolhida, da mais próxima para a mais distante. */
+export function parecidas(codigo, populacao, quantas = 8) {
+  const atual = (c) => populacao[c][ultimo(populacao[c])]
+  // Pela razão, não pela diferença: 10 mil moradores a mais pesam muito para quem tem 10 mil e pouco para quem tem 100 mil.
+  const distancia = (c) => Math.abs(Math.log(atual(c) / atual(codigo)))
+  return Object.keys(populacao).filter((c) => c !== codigo && Object.keys(populacao[c]).length).sort((a, b) => distancia(a) - distancia(b)).slice(0, quantas)
+}
+
+/** Uma frase que diz a diferença entre dois valores do mesmo ano. */
+export function diferenca(a, b, nomeA, nomeB, unidade) {
+  if (a === b) return `${nomeA} e ${nomeB} têm o mesmo valor.`
+  const [maior, menor, x, y] = a > b ? [nomeA, nomeB, a, b] : [nomeB, nomeA, b, a]
+  if (unidade === '%') return `${maior} tem ${(x - y).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} pontos a mais que ${menor}.`
+  if (y <= 0) return `${maior} tem mais que ${menor}.`
+  const vezes = x / y
+  if (vezes < 1.02) return `${nomeA} e ${nomeB} têm quase o mesmo valor.`
+  return vezes < 1.95 ? `${maior} tem ${Math.round((vezes - 1) * 100)}% a mais que ${menor}.` : `${maior} tem ${vezes.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} vezes o valor de ${menor}.`
 }
 
 /** Limites que dividem os valores em grupos com o mesmo tanto de cidades. Valores repetidos juntam grupos. */

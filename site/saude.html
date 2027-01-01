@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Quanto cada prefeitura do Amazonas gasta com saúde por morador, comparada com cidades do mesmo tamanho." />
+    <title>Dinheiro da saúde | Amazonas em Dados</title>
+    <link rel="icon" href="icone.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="estilo.css" />
+  </head>
+  <body>
+    <header><div>
+      <strong><a href="index.html">Amazonas em Dados</a></strong>
+      <nav aria-label="Páginas"><a href="index.html">Cidades</a><a href="comparar.html">Comparar</a><a href="saude.html" aria-current="page">Saúde</a><a href="mapa.html">Mapa</a><a href="rios.html">Rios</a></nav>
+    </div></header>
+    <main>
+      <h1>Dinheiro da saúde</h1>
+      <p class="abertura">Quanto a prefeitura gasta com saúde por morador, ao lado de cidades do mesmo tamanho.</p>
+      <div class="controles">
+        <label>Cidade <select id="cidade"></select></label>
+        <button type="button" id="csv">Baixar CSV</button>
+      </div>
+      <div id="conteudo"><p role="status">Carregando…</p></div>
+    </main>
+    <footer>Projeto independente, feito com dados públicos. Não é um site do governo. Os valores em reais não são corrigidos pela inflação.</footer>
+    <script type="module" src="saude.js"></script>
+  </body>
+</html>

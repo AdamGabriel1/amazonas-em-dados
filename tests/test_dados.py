@@ -41,6 +41,14 @@ class Biblioteca(unittest.TestCase):
         with self.assertRaises(d.ErroDados):
             d.ler_parcela([r("Total", "200")], ["Rede"])
 
+    def test_saude_usa_a_populacao_do_mesmo_documento(self):
+        i = lambda conta, coluna, valor: {"conta": conta, "coluna": coluna, "valor": valor, "populacao": 50}
+        itens = [i("10 - Saúde", "Despesas Empenhadas", 900), i("10 - Saúde", "Despesas Liquidadas", 800), i("10.301 - Atenção Básica", "Despesas Liquidadas", 5)]
+        self.assertEqual(d.ler_saude(itens), 16)
+        self.assertIsNone(d.ler_saude([]))
+        conta = "Despesas com Ações e Serviços Públicos de Saúde Executadas com Recursos de Impostos"
+        self.assertEqual(d.ler_minimo_da_saude([i(conta, "% Mínimo a Aplicar no Exercício", 15), i(conta, "% Aplicado Até o Bimestre", 15.87)]), 15.87)
+
     def test_receita_desconta_deducoes_com_qualquer_sinal(self):
         i = lambda conta, coluna, valor: {"conta": conta + ".0.0 - x", "coluna": coluna, "valor": valor}
         bruta, ded = "Receitas Brutas Realizadas", "Deduções - FUNDEB"
@@ -155,8 +163,7 @@ class Gerador(unittest.TestCase):
         def falsa(codigo, anos):
             pedidos.append(list(anos))
             return {codigo: {str(a): 1 for a in anos}}
-        with patch.object(gerar, "receita", falsa):
-            r = gerar.completar_receita(["1302900"], {"1302900": {"2023": 7, "2024": 8}}, date(2026, 5, 1))
+        r = gerar.completar_anos(falsa, ["1302900"], {"1302900": {"2023": 7, "2024": 8}}, date(2026, 5, 1))
         self.assertEqual(pedidos, [[2021, 2022, 2025]])
         self.assertEqual(r["1302900"], {"2021": 1, "2022": 1, "2023": 7, "2024": 8, "2025": 1})
 

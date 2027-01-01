@@ -68,3 +68,10 @@ svg text { fill: var(--tinta-2); font-size: 13px; }
 .cidades .sinal.antigo { fill: var(--papel); stroke: var(--tinta); }
 .sinais li::before { display: none; }
 @media print { header, footer, .controles, button, details:not([open]) { display: none; } .cartao { break-inside: avoid; } }
+.barras { list-style: none; padding: 0; margin: .75rem 0 1.25rem; display: grid; gap: .6rem; }
+.barras li { display: grid; grid-template-columns: 1fr auto; gap: .15rem .75rem; }
+.barras .trilho { grid-column: 1 / -1; height: .75rem; background: var(--suave); border-radius: 3px; }
+.barras .trilho div { height: 100%; background: var(--t3); border-radius: 3px; }
+.barras .atual .trilho div { background: var(--rio); }
+.barras .atual span { font-weight: 700; }
+main > div > h2 { margin-top: 2rem; }
