@@ -4,7 +4,7 @@ Quatro coisas que se apoiam uma na outra, nascidas do [Maués em Dados](https://
 
 1. **Cidades** (`site/index.html`): 14 indicadores dos 62 municípios do Amazonas, com a posição de cada cidade no estado. Funciona para qualquer estado.
 2. **Mapa** (`site/mapa.html`): os municípios coloridos por indicador, com as estações de rio por cima. Contagens e reais aparecem por morador.
-3. **Rios** (`site/rios.html`): o nível das estações da ANA no Amazonas comparado com a história de cada uma.
+3. **Rios** (`site/rios.html`): o nível das estações da ANA no Amazonas comparado com a história de cada uma, e quando a cheia e a seca costumam chegar.
 4. **`dados_municipais`**: a biblioteca Python que busca tudo isso, sem dependências e sem chave.
 
 Projeto independente, sem vínculo com governos.

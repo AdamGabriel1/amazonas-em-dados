@@ -1,4 +1,4 @@
-import { caminho, data, diaDoAno, diasDeAtraso, el, falhou, ler, metros, semAcento, situacao } from './comum.js'
+import { caminho, costume, data, diaDoAno, diasDeAtraso, el, falhou, ler, metros, semAcento, situacao } from './comum.js'
 
 const $ = (id) => document.getElementById(id)
 const ATRASO = 7
@@ -43,7 +43,9 @@ function cartao(e) {
   })
   return el('li', { class: 'cartao' }, el('h3', { style: 'margin:0' }, e.nome), el('p', { class: 'menor' }, e.municipio),
     el('p', { class: 'valor' }, metros(e.cm)), el('p', {}, `Em ${data(e.dia)}, ${situacao(e)}.`),
-    atraso > ATRASO ? el('p', { class: 'antigo' }, `Leitura de ${atraso} dias atrás: não mostra a situação de hoje.`) : '', detalhes)
+    atraso > ATRASO ? el('p', { class: 'antigo' }, `Leitura de ${atraso} dias atrás: não mostra a situação de hoje.`) : '',
+    el('details', {}, el('summary', {}, 'Quando sobe e quando desce'), ...costume(e).map((f) => el('p', {}, f)),
+      el('p', { class: 'menor' }, 'É o que aconteceu nos outros anos, não uma previsão.')), detalhes)
 }
 
 const FILTROS = {

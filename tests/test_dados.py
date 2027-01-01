@@ -115,6 +115,31 @@ class Rios(unittest.TestCase):
         self.assertEqual(r, {"1": {"nome": "A", "municipio": "Manaus", "rio": "Negro", "lat": -1.0, "lon": -2.0}})
 
 
+class Epoca(unittest.TestCase):
+    def dias(self, pico):
+        """Uma onda por ano, com o topo no dia-do-ano `pico(ano)`."""
+        saida = {}
+        for ano in range(2000, 2021):
+            for i in range(-182, 183):
+                saida[date(ano, 1, 1) + timedelta(pico(ano) + i)] = 1000 - abs(i)
+        return saida
+
+    def faixa(self, topo):
+        return [[0, 1000 - min(abs(i - topo), 365 - abs(i - topo)), 2000] for i in range(365)]
+
+    def test_pico_no_meio_do_ano(self):
+        e = rios.epoca(self.dias(lambda a: 150 + a % 5), self.faixa(152), 2020, max)
+        self.assertEqual((e["cedo"], e["comum"], e["tarde"], e["cm"]), ("05-31", "06-02", "06-04", 1000))
+
+    def test_pico_na_virada_do_ano_nao_e_cortado(self):
+        e = rios.epoca(self.dias(lambda a: a % 3 - 1), self.faixa(0), 2020, max)
+        self.assertEqual((e["cedo"], e["comum"], e["tarde"]), ("12-31", "01-01", "01-02"))
+
+    def test_poucos_anos_nao_viram_costume(self):
+        dias = {d: v for d, v in self.dias(lambda a: 150).items() if d.year >= 2013}
+        self.assertIsNone(rios.epoca(dias, self.faixa(150), 2020, max))
+
+
 class Malha(unittest.TestCase):
     def test_junta_os_aneis_de_poligono_e_multipoligono(self):
         anel = [[0, 0], [1, 0], [1, 1], [0, 0]]
