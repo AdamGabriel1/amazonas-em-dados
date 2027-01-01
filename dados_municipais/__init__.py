@@ -239,6 +239,46 @@ def receita(codigos, anos):
     return {codigos[0]: valores}
 
 
+def _por_ano(codigo, anos, enderecos, ler):
+    """O primeiro endereço que tiver o dado vale para aquele ano."""
+    valores = {}
+    for ano in anos:
+        for endereco in enderecos:
+            doc = _json(f"{SICONFI.removesuffix('dca')}{endereco}&an_exercicio={ano}&id_ente={codigo}")
+            exigir(not doc.get("hasMore"), f"Siconfi {codigo} {ano}: resposta em várias páginas")
+            if (v := ler(doc["items"])) is not None:
+                valores[str(ano)] = v
+                break
+    return {codigo: valores}
+
+
+def ler_saude(itens):
+    """Despesa liquidada na função Saúde, dividida pela população que o Tesouro usou no mesmo ano."""
+    for i in itens:
+        if i["conta"] == "10 - Saúde" and i["coluna"] == "Despesas Liquidadas" and i["populacao"]:
+            return round(i["valor"] / i["populacao"], 2)
+
+
+def ler_minimo_da_saude(itens):
+    for i in itens:
+        if i["conta"].startswith("Despesas com Ações e Serviços Públicos de Saúde") and i["coluna"].startswith("% Aplicado"):
+            return i["valor"]
+
+
+@por_municipio(1)
+def saude(codigos, anos):
+    """Gasto da prefeitura com saúde por morador, em reais da época. Inclui o dinheiro do SUS que passa por ela."""
+    return _por_ano(codigos[0], anos, ["dca?no_anexo=DCA-Anexo%20I-E"], ler_saude)
+
+
+@por_municipio(1)
+def saude_impostos(codigos, anos):
+    """Parte dos impostos aplicada em saúde no ano. A Constituição exige 15% dos municípios."""
+    # Cidade com menos de 50 mil moradores pode entregar a versão simplificada do relatório.
+    return _por_ano(codigos[0], anos, [f"rreo?nr_periodo=6&co_tipo_demonstrativo={tipo}&no_anexo=RREO-Anexo%2014" for tipo in ("RREO", "RREO%20Simplificado")],
+                    ler_minimo_da_saude)
+
+
 # ---------- IDEB ----------
 
 XLSX = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
@@ -307,6 +347,8 @@ INDICADORES = {
     "ocupados": Indicador("Pessoas ocupadas em empresas e órgãos", "pessoas", "IBGE, Cadastro Central de Empresas",
                           _SIDRA + "9509", ocupados),
     "receita": Indicador("Receita da prefeitura", "reais", "Tesouro Nacional, Siconfi", "https://siconfi.tesouro.gov.br/", receita),
+    "saude": Indicador("Gasto da prefeitura com saúde", "reais por morador", "Tesouro Nacional, Siconfi", "https://siconfi.tesouro.gov.br/", saude),
+    "saude_impostos": Indicador("Impostos aplicados em saúde (mínimo de 15%)", "%", "Tesouro Nacional, Siconfi", "https://siconfi.tesouro.gov.br/", saude_impostos),
     "bolsa_familia": Indicador("Famílias no Bolsa Família (dezembro)", "famílias", "Ministério do Desenvolvimento Social",
                                "https://aplicacoes.mds.gov.br/sagi/portal/", bolsa_familia),
     "cadunico": Indicador("Famílias no CadÚnico (dezembro)", "famílias", "Ministério do Desenvolvimento Social",

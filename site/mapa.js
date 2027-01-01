@@ -32,7 +32,6 @@ try {
   const populacao = doc.indicadores.populacao.valores
   const nomes = Object.entries(doc.municipios).sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'))
   const endereco = (codigo) => `index.html${uf === 'AM' ? '' : `?uf=${uf}`}#${codigo}`
-  const mostrarValor = (v, unidade) => (unidade === 'reais por morador' ? `R$ ${Math.round(v).toLocaleString('pt-BR')}` : formatar(v, unidade))
 
   const cidades = Object.fromEntries(nomes.map(([codigo, nome]) => [codigo, el('path', {
     d: formas[codigo].map((anel) => `M${anel.map((p) => xy(p).map((n) => n.toFixed(1)).join(' ')).join('L')}Z`).join(''),
@@ -72,12 +71,12 @@ try {
     for (const [codigo, forma] of Object.entries(cidades)) {
       const v = valores[codigo]
       forma.setAttribute('class', v === undefined ? 'sem-dado' : `t${tom(grupo(v, cortes))}`)
-      forma.querySelector('title').textContent = `${doc.municipios[codigo]}: ${v === undefined ? 'sem dado' : mostrarValor(v, unidade)}`
+      forma.querySelector('title').textContent = `${doc.municipios[codigo]}: ${v === undefined ? 'sem dado' : formatar(v, unidade)}`
     }
     desenho.setAttribute('aria-label', `Mapa: ${indicador.nome}, ${ano}. Os valores estão na tabela abaixo.`)
     const grupos = Array.from({ length: cortes.length + 1 }, (_, i) => ordem.map((o) => o[1]).filter((v) => grupo(v, cortes) === i))
     $('legenda').replaceChildren(...grupos.map((g, i) => {
-      const [de, ate] = [mostrarValor(Math.min(...g), unidade), mostrarValor(Math.max(...g), unidade)]
+      const [de, ate] = [formatar(Math.min(...g), unidade), formatar(Math.max(...g), unidade)]
       return el('li', { style: `--cor: var(--t${tom(i)})` }, de === ate ? de : `${de} a ${ate}`)
     }), ...(ordem.length < nomes.length ? [el('li', { style: '--cor: var(--sem-dado)' }, 'Sem dado')] : []))
     const convertido = unidade !== indicador.unidade
@@ -87,7 +86,7 @@ try {
       'Fonte: ', el('a', { href: indicador.url }, indicador.fonte), `. Coletado em ${data(indicador.coletado_em)}. Limites: IBGE.`)
     $('tabela').replaceChildren(el('details', {}, el('summary', {}, 'Ver tabela'), el('div', { class: 'rolagem', tabindex: 0, role: 'region', 'aria-label': 'Valores do mapa' },
       el('table', {}, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Cidade'), el('th', { scope: 'col' }, `${ano} (${unidade})`))),
-        el('tbody', {}, ...ordem.map(([codigo, v]) => el('tr', {}, el('th', { scope: 'row' }, el('a', { href: endereco(codigo) }, doc.municipios[codigo])), el('td', {}, mostrarValor(v, unidade)))))))))
+        el('tbody', {}, ...ordem.map(([codigo, v]) => el('tr', {}, el('th', { scope: 'row' }, el('a', { href: endereco(codigo) }, doc.municipios[codigo])), el('td', {}, formatar(v, unidade)))))))))
     mostrarCidade()
   }
 
@@ -101,7 +100,7 @@ try {
     const v = valores[codigo]
     $('detalhe').replaceChildren(el('h2', {}, doc.municipios[codigo]),
       ...(v === undefined ? [el('p', {}, `Sem dado em ${ano}.`)] : [
-        el('p', { class: 'valor' }, mostrarValor(v, unidade)),
+        el('p', { class: 'valor' }, formatar(v, unidade)),
         el('p', { class: 'menor' }, `${indicador.nome}${['reais', '%'].includes(unidade) ? '' : `, ${unidade}`}, em ${ano}. ${ordem.filter((o) => o[1] > v).length + 1}º maior valor entre ${ordem.length} cidades.`)]),
       el('p', {}, el('a', { href: endereco(codigo) }, 'Ver todos os números')))
   }

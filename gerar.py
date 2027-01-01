@@ -12,20 +12,21 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
-from dados_municipais import INDICADORES, ErroDados, exigir, malha, municipios, receita
+from dados_municipais import INDICADORES, ErroDados, exigir, malha, municipios
 
 DESTINO = Path(__file__).parent / "site" / "dados"
-ANOS_RECEITA = 5  # o Siconfi responde um município e um ano por vez, em uns 2 segundos
+POR_ANO = ("receita", "saude", "saude_impostos")  # o Siconfi responde um município e um ano por vez, em uns 2 segundos
+ANOS_SICONFI = 5
 
 
-def completar_receita(cidades, antigos, hoje):
+def completar_anos(consulta, cidades, antigos, hoje):
     """Só pede os anos que ainda não temos: declaração publicada raramente muda."""
-    anos = range(hoje.year - ANOS_RECEITA, hoje.year)
+    anos = range(hoje.year - ANOS_SICONFI, hoje.year)
 
     def uma(codigo):
         tem = antigos.get(codigo, {})
         faltam = [a for a in anos if str(a) not in tem]
-        novos = receita(codigo, faltam)[codigo] if faltam else {}
+        novos = consulta(codigo, faltam)[codigo] if faltam else {}
         return codigo, dict(sorted({**tem, **novos}.items()))
     with ThreadPoolExecutor(3) as fila:
         return dict(fila.map(uma, cidades))
@@ -52,7 +53,7 @@ def main(argumentos):
     def coletar(nome):
         i = INDICADORES[nome]
         try:
-            valores = (completar_receita(cidades, antigo.get(nome, {}).get("valores", {}), hoje) if nome == "receita"
+            valores = (completar_anos(i.coletar, cidades, antigo.get(nome, {}).get("valores", {}), hoje) if nome in POR_ANO
                        else i.coletar(cidades))
             validar(nome, valores, cidades)
         except Exception as erro:  # uma fonte fora do ar não derruba as outras
