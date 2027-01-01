@@ -20,6 +20,7 @@ ESTADO = "Amazonas"
 ANOS_MINIMOS = 15  # por dia do ano, para "normal" ter sentido
 RECENTES = 400  # dias guardados para o gráfico
 RELER_REGUA = 30  # dias
+COBERTURA = 330  # dias medidos numa janela de 365 para saber quando foi o pico
 PARADA = 365  # dias sem leitura para a estação sair da lista
 ASSIMETRIA = 2.5  # acima disso o histórico mistura réguas com zeros diferentes (as boas ficam até 1,9)
 
@@ -40,6 +41,29 @@ def historico_coerente(faixa):
     acima = statistics.mean(c - b for _, b, c in faixa)
     abaixo = statistics.mean(b - a for a, b, _ in faixa)
     return max(acima, abaixo) <= ASSIMETRIA * max(min(acima, abaixo), 50)
+
+
+def epoca(dias, faixa, ano, qual):
+    """Quando o rio chega ao ponto mais alto (max) ou mais baixo (min) do ano, nos anos bem medidos antes de `ano`.
+
+    A janela de cada ano é centrada na época normal, para um pico na virada do ano não ser cortado em dois.
+    Devolve as datas (mês-dia) em que 1, 5 e 9 de cada 10 anos já tinham chegado lá, e o nível do meio.
+    """
+    medianas = [f[1] for f in faixa]
+    centro = date(2001, 1, 1) + timedelta(medianas.index(qual(medianas)))
+    desvios, niveis = [], []
+    for a in range(min(dias).year, ano):
+        meio = date(a, centro.month, centro.day)
+        janela = {d: dias[d] for i in range(-182, 183) if (d := meio + timedelta(i)) in dias}
+        if len(janela) >= COBERTURA and max(janela).year <= ano:
+            dia = qual(janela, key=janela.get)
+            desvios.append((dia - meio).days)
+            niveis.append(janela[dia])
+    if len(desvios) < 10:
+        return None
+    dez = statistics.quantiles(desvios, n=10, method="inclusive")
+    cedo, comum, tarde = ((centro + timedelta(round(q))).strftime("%m-%d") for q in (dez[0], dez[4], dez[8]))
+    return {"anos": len(desvios), "cedo": cedo, "comum": comum, "tarde": tarde, "cm": round(statistics.median(niveis))}
 
 
 def sem_picos(dias):
@@ -79,6 +103,7 @@ def montar(codigo, dados, regua, sensor, hoje):
     marca = lambda f: (lambda d: {"data": d.isoformat(), "cm": round(dias[d])})(f(dias, key=dias.get))
     return {"codigo": codigo, **dados, "inicio": min(dias).year, "maior": marca(max), "menor": marca(min), "sensor": bool(aceito),
             "regua_em": hoje.isoformat(), "faixa": faixa,
+            "cheia": epoca(dias, faixa, ultimo.year, max), "seca": epoca(dias, faixa, ultimo.year, min),
             "recente": [[d.isoformat(), round(dias[d])] for d in sorted(dias) if d > ultimo - timedelta(RECENTES)]}
 
 
@@ -102,7 +127,7 @@ def exigir_recente(doc, hoje):
 def coletar(codigo, dados, hoje):
     arquivo = DESTINO / "rios" / f"{codigo}.json"
     antigo = json.loads(arquivo.read_text("utf-8")) if arquivo.exists() else None
-    if antigo and hoje - date.fromisoformat(antigo["regua_em"]) < timedelta(RELER_REGUA) \
+    if antigo and "cheia" in antigo and hoje - date.fromisoformat(antigo["regua_em"]) < timedelta(RELER_REGUA) \
             and antigo["regua_em"][:4] == str(hoje.year):
         novo = ana.sensor(codigo, hoje - timedelta(15)) if antigo["sensor"] else {}
         doc = atualizar(antigo, novo)
@@ -122,7 +147,7 @@ def resumo(doc):
     d = date.fromisoformat(dia)
     minimo, mediana, maximo = doc["faixa"][date(2001, d.month, 28 if (d.month, d.day) == (2, 29) else d.day).timetuple().tm_yday - 1]
     return {k: doc[k] for k in ("codigo", "nome", "municipio", "rio", "lat", "lon", "inicio")} | {
-        "dia": dia, "cm": cm, "minimo": minimo, "mediana": mediana, "maximo": maximo}
+        "cheia": doc["cheia"], "seca": doc["seca"], "dia": dia, "cm": cm, "minimo": minimo, "mediana": mediana, "maximo": maximo}
 
 
 def main(pedidas):

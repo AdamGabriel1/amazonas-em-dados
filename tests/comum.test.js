@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { caminho, diaDoAno, formatar, grupo, limites, ordenar, paraCsv, porMorador, situacao } from '../site/comum.js'
+import { caminho, costume, diasAte, diaDoAno, formatar, grupo, limites, ordenar, paraCsv, porMorador, situacao } from '../site/comum.js'
 
 test('a ordem só compara cidades com dado no mesmo ano', () => {
   assert.deepEqual(ordenar({ a: { 2020: 1 }, b: { 2020: 5 }, c: { 2019: 9 } }, '2020'), [{ codigo: 'b', valor: 5 }, { codigo: 'a', valor: 1 }])
@@ -36,4 +36,13 @@ test('grupos do mapa têm tamanho parecido e nenhum fica vazio', () => {
   assert.ok(Math.min(...tamanhos) >= 12, String(tamanhos))
   assert.deepEqual(limites([0, 0, 0, 0, 0, 0, 0, 0, 3, 5]).filter((c) => c <= 0), [])
   assert.deepEqual(limites([4, 4, 4]), [])
+})
+test('dias até a próxima cheia atravessam a virada do ano', () => {
+  assert.equal(diasAte('01-10', '2026-12-31'), 10)
+  assert.equal(diasAte('12-31', '2026-12-31'), 0)
+  const e = { cedo: '06-01', comum: '06-20', tarde: '07-01', cm: 1500, anos: 40 }
+  const [primeira, segunda] = costume({ dia: '2026-12-31', cm: 1000, cheia: e, seca: { ...e, comum: '02-01', cm: 1005 } })
+  assert.match(primeira, /^Ponto mais baixo do ano: .*1\/2, 32 dias .*no nível desta leitura/)
+  assert.match(segunda, /5,00 m acima desta leitura.*entre 1\/6 e 1\/7/)
+  assert.deepEqual(costume({ dia: '2026-12-31', cm: 1, cheia: null, seca: null }), [])
 })

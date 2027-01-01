@@ -65,6 +65,26 @@ export function situacao({ cm, minimo, mediana, maximo }) {
   return `${metros(Math.abs(diferenca))} ${diferenca > 0 ? 'acima' : 'abaixo'} do normal para a época`
 }
 
+/** Dias de `iso` até a próxima vez que o calendário marca `mesDia`. */
+export function diasAte(mesDia, iso) {
+  const ano = Number(iso.slice(0, 4))
+  const alvo = mesDia >= iso.slice(5) ? ano : ano + 1
+  return Math.round((Date.parse(`${alvo}-${mesDia}`) - Date.parse(iso)) / 864e5)
+}
+
+/** Quando a cheia e a seca costumam chegar, contado do dia da leitura. Descreve o passado, não prevê. */
+export function costume({ dia, cm, cheia, seca }) {
+  const dm = (d) => d.split('-').reverse().map(Number).join('/')
+  const frase = (nome, e) => {
+    if (!e) return []
+    const dias = diasAte(e.comum, dia)
+    const diferenca = e.cm - cm
+    const nivel = Math.abs(diferenca) < 10 ? 'no nível desta leitura' : `${metros(Math.abs(diferenca))} ${diferenca > 0 ? 'acima' : 'abaixo'} desta leitura`
+    return [{ dias, texto: `${nome}: costuma chegar perto de ${dm(e.comum)}, ${dias} dias depois desta leitura, em ${metros(e.cm)} (${nivel}). Em 8 de cada 10 anos veio entre ${dm(e.cedo)} e ${dm(e.tarde)}. Conta com ${e.anos} anos.` }]
+  }
+  return [...frase('Ponto mais alto do ano', cheia), ...frase('Ponto mais baixo do ano', seca)].sort((a, b) => a.dias - b.dias).map((f) => f.texto)
+}
+
 export const diasDeAtraso = (dia, agora = Date.now()) => Math.floor((agora - Date.parse(dia)) / 864e5)
 
 /** Trechos contínuos: um buraco nos dados vira buraco na linha, não uma reta inventada. */
